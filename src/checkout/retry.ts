@@ -18,7 +18,7 @@ export async function retryWithBackoff<T>(
       }
 
       const exponential = baseDelayMs * 2 ** (attempt - 1);
-      const jitter = Math.floor(exponential * Math.random() * 0.2);
+      const jitter = Math.floor(exponential * Math.random() * 0.25);
       await sleep(exponential + jitter);
     }
   }
