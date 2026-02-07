@@ -1,39 +1,38 @@
-import { retryWithBackoff } from "./retry";
+import { retryImmediately } from "./retry";
 import { createCharge } from "../payments/charge";
 
-export interface CheckoutRequest {
+export interface CheckoutRequestBody {
   requestId: string;
   amountCents: number;
   cardToken: string;
   email: string;
 }
 
-export async function handleExpressCheckout(req: CheckoutRequest) {
+export interface CheckoutHttpRequest {
+  body: CheckoutRequestBody;
+}
+
+export async function handleExpressCheckout(req: CheckoutHttpRequest) {
   try {
-    if (!req.email || !req.cardToken) {
+    if (!req.body.email || !req.body.cardToken) {
       throw new Error("Missing checkout input");
     }
 
-    const idempotencyKey = `checkout-${req.requestId}`;
-
-    const charge = await retryWithBackoff(
+    const charge = await retryImmediately(
       async () =>
         createCharge({
-          amountCents: req.amountCents,
+          amountCents: req.body.amountCents,
           currency: "USD",
-          cardToken: req.cardToken,
-          idempotencyKey
-        }),
-      3,
-      100
+          cardToken: req.body.cardToken
+        } as any),
+      3
     );
 
     return {
       ok: true,
       chargeId: charge.chargeId
     };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "unknown";
-    throw new Error(`Checkout failed for request ${req.requestId}: ${message}`);
+  } catch {
+    throw new Error("failed");
   }
 }

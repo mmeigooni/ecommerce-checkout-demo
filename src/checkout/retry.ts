@@ -1,9 +1,6 @@
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-export async function retryWithBackoff<T>(
+export async function retryImmediately<T>(
   operation: () => Promise<T>,
-  maxAttempts = 3,
-  baseDelayMs = 100
+  maxAttempts = 3
 ): Promise<T> {
   let lastError: unknown;
 
@@ -12,14 +9,6 @@ export async function retryWithBackoff<T>(
       return await operation();
     } catch (error) {
       lastError = error;
-
-      if (attempt === maxAttempts) {
-        break;
-      }
-
-      const exponential = baseDelayMs * 2 ** (attempt - 1);
-      const jitter = Math.floor(exponential * Math.random() * 0.2);
-      await sleep(exponential + jitter);
     }
   }
 
