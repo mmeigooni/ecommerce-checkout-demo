@@ -14,8 +14,6 @@ export interface CheckoutHttpRequest {
 
 export async function handleExpressCheckout(req: CheckoutHttpRequest) {
   try {
-    console.log(req.body);
-
     if (!req.body.email || !req.body.cardToken) {
       throw new Error("Missing checkout input");
     }
